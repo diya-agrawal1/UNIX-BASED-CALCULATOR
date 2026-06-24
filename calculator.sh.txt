@@ -1,0 +1,323 @@
+#!/bin/bash
+
+#   ADVANCED SHELL CALCULATOR + CONVERTER
+
+# ---------- COLORS ----------
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+CYAN='\033[0;36m'
+YELLOW='\033[1;33m'
+MAGENTA='\033[1;35m'
+BLUE='\033[1;34m'
+NC='\033[0m'
+
+LOGFILE="project_history.log"
+
+# ASCII BANNER 
+banner() {
+    clear
+    echo -e "${CYAN}"
+    echo "=============================================="
+    echo "      ADVANCED CALCULATOR & UNIT CONVERTER     "
+    echo "             (Shell Script Project)            "
+    echo "=============================================="
+    echo -e "${NC}"
+}
+
+# LOADING ANIMATION 
+loading() {
+    echo -ne "${MAGENTA}Loading"
+    for ((i=0; i<4; i++)); do
+        echo -ne "."
+        sleep 0.25
+    done
+    echo -e "${NC}\n"
+}
+
+# LOGGER
+log_action() {
+    echo "$(date '+%Y-%m-%d %H:%M:%S')  |  $1" >> "$LOGFILE"
+}
+
+# INPUT VALIDATION
+is_number() {
+    [[ "$1" =~ ^-?[0-9]*\.?[0-9]+$ ]]
+}
+
+pause() {
+    read -p "Press Enter to continue..." temp
+}
+
+# CALCULATOR
+
+calculator_menu() {
+    clear; banner
+    echo -e "${YELLOW}---------------- CALCULATOR ----------------${NC}"
+    echo "1. Basic Operations"
+    echo "2. Scientific Expression Solver"
+    echo "3. View History"
+    echo "4. Back"
+}
+
+basic_calculator() {
+    echo -e "${CYAN}Enter first number: ${NC}"
+    read a
+    until is_number "$a"; do
+        echo -e "${RED}Invalid number. Try again.${NC}"
+        read a
+    done
+
+    echo -e "${CYAN}Enter second number: ${NC}"
+    read b
+    until is_number "$b"; do
+        echo -e "${RED}Invalid number. Try again.${NC}"
+        read b
+    done
+
+    echo -e "${YELLOW}"
+    echo "1. Add (+)"
+    echo "2. Subtract (-)"
+    echo "3. Multiply (*)"
+    echo "4. Divide (/)"
+    echo "5. Modulus (%)"
+    echo "6. Power (**)"
+    echo -e "${NC}"
+
+    read -p "Choose operation: " op
+
+    case $op in
+        1) result=$(echo "$a + $b" | bc -l) ;;
+        2) result=$(echo "$a - $b" | bc -l) ;;
+        3) result=$(echo "$a * $b" | bc -l) ;;
+        4) 
+            if [[ $(echo "$b == 0" | bc -l) -eq 1 ]]; then
+                echo -e "${RED}Cannot divide by zero!${NC}"
+                return
+            fi
+            result=$(echo "$a / $b" | bc -l) ;;
+        5) result=$(echo "$a % $b" | bc -l) ;;
+        6) result=$(echo "$a ^ $b" | bc -l) ;;
+        *) echo -e "${RED}Invalid choice${NC}"; return ;;
+    esac
+
+    echo -e "${GREEN}Result: $result${NC}"
+    log_action "Calculator: $a op $b = $result"
+}
+
+scientific_solver() {
+    echo -e "${CYAN}Enter any math expression (e.g., 2+3*4/2):${NC}"
+    read expr
+
+    result=$(echo "$expr" | bc -l 2>/dev/null)
+
+    if [[ $? -ne 0 ]]; then
+        echo -e "${RED}Invalid expression!${NC}"
+        return
+    fi
+
+    echo -e "${GREEN}Result: $result${NC}"
+    log_action "Scientific solver: $expr = $result"
+}
+
+calculator() {
+    while true; do
+        calculator_menu
+        read -p "Select: " opt
+
+        case $opt in
+            1) basic_calculator ;;
+            2) scientific_solver ;;
+            3) clear; echo -e "${MAGENTA}--- History Log ---${NC}"; cat "$LOGFILE"; pause ;;
+            4) return ;;
+            *) echo -e "${RED}Invalid choice${NC}" ;;
+        esac
+        pause
+    done
+}
+
+#UNIT CONVERTER
+
+converter_menu() {
+    clear; banner
+    echo -e "${YELLOW}--------------- UNIT CONVERTER --------------${NC}"
+    echo "1. Length"
+    echo "2. Weight"
+    echo "3. Temperature"
+    echo "4. Speed"
+    echo "5. Time"
+    echo "6. Storage"
+    echo "7. Back"
+}
+
+length_converter() {
+    echo -e "${CYAN}"
+    echo "1. Meters → Kilometers"
+    echo "2. Kilometers → Meters"
+    echo "3. Feet → Meters"
+    echo "4. Meters → Feet"
+    echo -e "${NC}"
+
+    read -p "Choose: " ch
+    read -p "Enter value: " v
+
+    case $ch in
+        1) res=$(echo "$v / 1000" | bc -l) ;;
+        2) res=$(echo "$v * 1000" | bc -l) ;;
+        3) res=$(echo "$v / 3.2808" | bc -l) ;;
+        4) res=$(echo "$v * 3.2808" | bc -l) ;;
+        *) echo -e "${RED}Invalid${NC}"; return ;;
+    esac
+
+    echo -e "${GREEN}Result: $res${NC}"
+    log_action "Length conversion: $v → $res"
+}
+
+weight_converter() {
+    echo -e "${CYAN}"
+    echo "1. Kg → Grams"
+    echo "2. Grams → Kg"
+    echo "3. Pounds → Kg"
+    echo "4. Kg → Pounds"
+    echo -e "${NC}"
+
+    read -p "Choose: " ch
+    read -p "Value: " v
+
+    case $ch in
+        1) res=$(echo "$v * 1000" | bc -l) ;;
+        2) res=$(echo "$v / 1000" | bc -l) ;;
+        3) res=$(echo "$v / 2.2046" | bc -l) ;;
+        4) res=$(echo "$v * 2.2046" | bc -l) ;;
+        *) echo -e "${RED}Invalid${NC}"; return ;;
+    esac
+
+    echo -e "${GREEN}Result: $res${NC}"
+    log_action "Weight conversion: $v → $res"
+}
+
+temperature_converter() {
+    echo -e "${CYAN}"
+    echo "1. Celsius → Fahrenheit"
+    echo "2. Fahrenheit → Celsius"
+    echo "3. Celsius → Kelvin"
+    echo "4. Kelvin → Celsius"
+    echo -e "${NC}"
+
+    read -p "Choose: " ch
+    read -p "Value: " v
+
+    case $ch in
+        1) res=$(echo "($v * 9/5) + 32" | bc -l) ;;
+        2) res=$(echo "($v - 32) * 5/9" | bc -l) ;;
+        3) res=$(echo "$v + 273.15" | bc -l) ;;
+        4) res=$(echo "$v - 273.15" | bc -l) ;;
+        *) echo -e "${RED}Invalid${NC}"; return ;;
+    esac
+
+    echo -e "${GREEN}Result: $res${NC}"
+    log_action "Temperature conversion: $v → $res"
+}
+
+speed_converter() {
+    echo -e "${CYAN}"
+    echo "1. Km/h → m/s"
+    echo "2. m/s → Km/h"
+    echo -e "${NC}"
+
+    read -p "Choose: " ch
+    read -p "Value: " v
+
+    case $ch in
+        1) res=$(echo "$v / 3.6" | bc -l) ;;
+        2) res=$(echo "$v * 3.6" | bc -l) ;;
+        *) echo -e "${RED}Invalid${NC}"; return ;;
+    esac
+
+    echo -e "${GREEN}Result: $res${NC}"
+    log_action "Speed conversion: $v → $res"
+}
+
+time_converter() {
+    echo -e "${CYAN}"
+    echo "1. Seconds → Minutes"
+    echo "2. Minutes → Hours"
+    echo "3. Hours → Seconds"
+    echo -e "${NC}"
+
+    read -p "Choose: " ch
+    read -p "Value: " v
+
+    case $ch in
+        1) res=$(echo "$v / 60" | bc -l) ;;
+        2) res=$(echo "$v / 60" | bc -l) ;;
+        3) res=$(echo "$v * 3600" | bc -l) ;;
+        *) echo -e "${RED}Invalid${NC}"; return ;;
+    esac
+
+    echo -e "${GREEN}Result: $res${NC}"
+    log_action "Time conversion: $v → $res"
+}
+
+storage_converter() {
+    echo -e "${CYAN}"
+    echo "1. KB → MB"
+    echo "2. MB → GB"
+    echo "3. GB → TB"
+    echo -e "${NC}"
+
+    read -p "Choose: " ch
+    read -p "Value: " v
+
+    case $ch in
+        1) res=$(echo "$v / 1024" | bc -l) ;;
+        2) res=$(echo "$v / 1024" | bc -l) ;;
+        3) res=$(echo "$v / 1024" | bc -l) ;;
+        *) echo -e "${RED}Invalid${NC}"; return ;;
+    esac
+
+    echo -e "${GREEN}Result: $res${NC}"
+    log_action "Storage conversion: $v → $res"
+}
+
+unit_converter() {
+    while true; do
+        converter_menu
+        read -p "Select: " u
+
+        case $u in
+            1) length_converter ;;
+            2) weight_converter ;;
+            3) temperature_converter ;;
+            4) speed_converter ;;
+            5) time_converter ;;
+            6) storage_converter ;;
+            7) return ;;
+            *) echo -e "${RED}Invalid${NC}" ;;
+        esac
+        pause
+    done
+}
+
+# MAIN MENU
+
+while true; do
+    banner
+    loading
+
+    echo -e "${YELLOW}---------------- MAIN MENU ----------------${NC}"
+    echo "1. Calculator"
+    echo "2. Unit Converter"
+    echo "3. View History Log"
+    echo "4. Exit"
+    echo -e "-------------------------------------------"
+
+    read -p "Choose: " ch
+
+    case $ch in
+        1) calculator ;;
+        2) unit_converter ;;
+        3) clear; cat "$LOGFILE"; pause ;;
+        4) echo -e "${GREEN}Goodbye!${NC}"; exit ;;
+        *) echo -e "${RED}Invalid choice!${NC}" ;;
+    esac
+done
